@@ -135,6 +135,25 @@ local function FollowEdge(oldSize, newSize, stranded)
     end
 end
 
+-- The buttons addons place themselves that sit on the edge of the map now
+-- (or on the client's round edge, before our first resize). Slots.lua takes
+-- these.
+function ns.ForeignButtons(libButtons)
+    local list, width = {}, Minimap:GetWidth()
+    for _, frame in ipairs({ Minimap:GetChildren() }) do
+        if IsForeignButton(frame, libButtons) then
+            local _, _, _, ox, oy = frame:GetPoint(1)
+            local scale = frame:GetScale()
+            local x, y = (ox or 0) * scale, (oy or 0) * scale
+            if (x ~= 0 or y ~= 0) and (PastEdge(x, y, width)
+                or (nativeSize and PastEdge(x, y, nativeSize, true))) then
+                list[#list + 1] = frame
+            end
+        end
+    end
+    return list
+end
+
 -- --------------------------------------------------------------------------
 -- Size
 -- --------------------------------------------------------------------------
@@ -174,6 +193,7 @@ local function ApplySize(size)
     LayoutButtons()
     -- The theme's backdrop is cut to the map's size.
     ApplyBorder()
+    ns.Slots.Relayout()
     return size
 end
 
@@ -648,6 +668,7 @@ events:SetScript("OnEvent", function()
     C_Timer.After(2, function()
         RefreshIcons()
         FollowEdge(nativeSize, Minimap:GetWidth(), true)
+        ns.Slots.Relayout()
     end)
 
     -- Labels once a second. OnUpdate rather than zone events: setting a font
@@ -885,8 +906,9 @@ ns.api = {
     -- Setting changes on the texts must act at once, not on the next tick.
     UpdateLabels   = function() return UpdateLabels() end,
     ApplyInfos     = function() ns.Infos.Apply(); ns.Infos.Update() end,
-    ApplyLook      = function() return ApplyLook() end,
-    ApplyBorder    = function() return ApplyBorder() end,
+    -- The look and the border decide how far the map reaches: the slots follow.
+    ApplyLook      = function() ApplyLook(); ns.Slots.Relayout() end,
+    ApplyBorder    = function() ApplyBorder(); ns.Slots.Relayout() end,
     RedrawMap      = function() return RedrawMap() end,
     -- Tests: how far the look reaches out of the drawn map.
     Reach          = function() return Reach(ns.DB(), ns.ThemeArt.Art()) end,
