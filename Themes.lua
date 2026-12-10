@@ -113,6 +113,12 @@ Themes.SPECS = Lib.Specs({
         look = { borderStyle = "FLAT", borderSize = 2, borderColor = Lib.THEMES.GOBLIN.rim },
         art = { padding = 3, ornamentSize = 10, ornamentInset = 0 },
     },
+    -- Classic 2.0: slate round the map in a band of hammered gold with gold
+    -- corner brackets (Goblin's rivets × 1.4). No banner: no title row.
+    CLASSIC2 = {
+        look = { borderStyle = "FLAT", borderSize = 1, borderColor = Lib.THEMES.CLASSIC2.rim },
+        art = { padding = 3, ornamentSize = 14, ornamentInset = 0 },
+    },
 }, true)
 
 -- Raised whenever SPECS change a look: theme sets made before are made anew

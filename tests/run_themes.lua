@@ -131,7 +131,7 @@ check("parchment: coordinates in the standard font", Infos.Get("coords", "font")
 for id, spec in pairs(Themes.SPECS) do
     local body = ({ WOOD = "Friz Quadrata", PARCHMENT = "Friz Quadrata", FROST = "Julius Sans One",
         GLASS = "Friz Quadrata", COMIC = "Friz Quadrata", SWISS = "Inter Tight", CONSOLE = "IBM Plex Mono",
-        PITWALL = "Titillium Web SemiBold", GOBLIN = "Rubik Medium" })[LibForeverThemes.BaseTheme(id)]   -- an HD theme: its base's
+        PITWALL = "Titillium Web SemiBold", GOBLIN = "Rubik Medium", CLASSIC2 = "Friz Quadrata" })[LibForeverThemes.BaseTheme(id)]   -- an HD theme: its base's
     check("body font of " .. id, spec.bodyFont, body)
     check("no bare monochrome in " .. id, (spec.outline or ""):find("MONOCHROME") == nil, true)
 end
@@ -350,7 +350,7 @@ end
 local RINGS = { TECH = "0.25,0.88,0.94,0.9", PARCHMENT = "0.29,0.2,0.12,1", RUNESTONE = "0.1,0.1,0.12,1",
     GLASS = "0.07,0.06,0.05,1", COMIC = "0.07,0.07,0.07,1", FROST = "0.86,0.96,1,0.8", PIXEL = "1,0.95,0.91,1",
     SWISS = "0.165,0.165,0.165,1", PITWALL = "0.043,0.047,0.055,1",
-    GOBLIN = "0.23,0.11,0.05,1" }
+    GOBLIN = "0.23,0.11,0.05,1", CLASSIC2 = "0.55,0.4,0.16,1" }
 local OWN_RING = { CONSOLE = { MINT = "0.306,0.929,0.69,1", AMBER = "1,0.69,0,1", PHOSPHOR = "0.224,1,0.078,1",
     VIOLET = "0.627,0.471,1,1" }, PIXEL = { HANDHELD = "0.784,0.941,0.439,1" } }
 for _, id in ipairs(LibForeverThemes.SpecIds(Themes.SPECS)) do
@@ -491,6 +491,32 @@ local outer, top = ns.api.Reach(), frames[1]._anchor
 check("goblin: frame outside the ring, 7 wide", top[1] .. " " .. top[3] .. " " .. top[4] .. " " .. top[5],
     "BOTTOMRIGHT TOPRIGHT " .. outer .. " " .. (outer - 7))
 check("goblin: rivets", ornaments[4]:IsShown() and ornaments[4]._texture, PATH .. "Rivet")
+-- Classic 2.0: a 6 px band of hammered gold, gold brackets 14 wide (Goblin's
+-- rivets × 1.4), Friz throughout, a 1 px flat rim; no banner (no title row).
+Themes.Switch("CLASSIC2")
+check("classic2: fonts", Infos.Get("zone", "font") .. "/" .. Infos.Get("server", "font"), "Friz Quadrata/Friz Quadrata")
+check("classic2: rim", ns.DB().borderStyle .. " " .. ns.DB().borderSize .. " " .. table.concat(ns.DB().borderColor, ","),
+    "FLAT 1 0.55,0.4,0.16,1")
+check("classic2: slate backdrop untinted", look(), PATH .. "Classic2Back 1,1,1,1")
+framed = 0
+for _, f in ipairs(frames) do
+    if f:IsShown() and f._texture == PATH .. "Classic2Frame" and f._horizTile and f._vertTile then framed = framed + 1 end
+end
+check("classic2: gold band on four sides, repeating", framed, 4)
+outer, top = ns.api.Reach(), frames[1]._anchor
+check("classic2: band outside the ring, 6 wide", top[1] .. " " .. top[3] .. " " .. top[4] .. " " .. top[5],
+    "BOTTOMRIGHT TOPRIGHT " .. outer .. " " .. (outer - 6))
+local brackets = 0
+for _, o in ipairs(ornaments) do
+    if o:IsShown() and o._texture == PATH .. "Classic2Corner" and o:GetWidth() == 14 then brackets = brackets + 1 end
+end
+check("classic2: four gold brackets, 14 wide", brackets, 4)
+for _, loc in ipairs({ "enUS", "deDE", "esES", "frFR" }) do
+    local src = io.open(ROOT .. "/Locales/" .. loc .. ".lua"):read("*a")
+    check("classic2: names in " .. loc, (src:match('L%.THEME_CLASSIC2 = "([^"]+)"') or "?") .. "/"
+        .. (src:match('L%.THEME_COLOR_CLASSIC2_GOLD = "([^"]+)"') or "?"), ({ enUS = "Classic 2.0/Gold",
+        deDE = "Klassisch 2.0/Gold", esES = "Clásico 2.0/Oro", frFR = "Classique 2.0/Or" })[loc])
+end
 Themes.Switch("SWISS")
 check("swiss after them: no frame", frames[1]:IsShown() or frames[4]:IsShown(), false)
 Themes.Switch("CLASSIC")
