@@ -62,6 +62,10 @@ end
 check("slash command", type(SlashCmdList["FOREVERSQUAREMINIMAP"]), "function")
 check("short alias /fsm", SLASH_FOREVERSQUAREMINIMAP2, "/fsm")
 
+check("quest ring hidden", M.ringAlpha.SetQuestBlobRingAlpha, 0)
+check("task ring hidden", M.ringAlpha.SetTaskBlobRingAlpha, 0)
+check("dig site ring hidden", M.ringAlpha.SetArchBlobRingAlpha, 0)
+
 section("The mask stays square when rotation is switched")
 local mask
 Minimap.SetMaskTexture = function(_, asset) mask = asset end

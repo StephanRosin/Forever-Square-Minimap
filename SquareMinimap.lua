@@ -320,6 +320,11 @@ local function ApplyShape()
 
     Minimap:SetMaskTexture(SQUARE_MASK)
     KeepMaskSquare()
+    -- The ring around quest, task and dig-site areas is drawn for the round map:
+    -- on the square one it shows as a stray circle around the player.
+    for _, ring in ipairs({ "SetQuestBlobRingAlpha", "SetTaskBlobRingAlpha", "SetArchBlobRingAlpha" }) do
+        if Minimap[ring] then Minimap[ring](Minimap, 0) end
+    end
 
     for _, name in ipairs(CONFIG.hide) do
         -- On the modern minimap GameTimeFrame is the calendar button, which
